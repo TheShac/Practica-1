@@ -17,7 +17,7 @@ El sistema está orientado al proceso de **acreditación** del programa. Los aca
 - **Roles diferenciados**: Académico, Profesional de Apoyo y Administrador, cada uno con vistas y permisos propios.
 - **Producción científica**: Registro y gestión de publicaciones, libros, capítulos de libro, tesis, investigaciones, patentes, proyectos de intervención y consultorías.
 - **Gestión de usuarios**: Creación, edición y eliminación de usuarios con asignación de roles y programas.
-- **Autenticación**: Login con RUT y contraseña, o con **Google OAuth**; JWT con access token (15 min) y refresh token (7 días, cookie HttpOnly); recuperación de contraseña por correo.
+- **Autenticación**: Login con RUT y contraseña, o con **Google OAuth**; JWT con access token (15 min) y refresh token deslizante (30 min, cookie HttpOnly, se renueva con la actividad; tope de sesión 12 h) y cierre por inactividad con aviso previo; recuperación de contraseña por correo.
 - **Correo organizacional**: Verificación del correo institucional por código, restringida a dominios permitidos configurables por el administrador.
 - **Cola de correos**: Envío de correos (verificación, recuperación, notificaciones, bienvenida) desacoplado mediante BullMQ/Redis, con cuotas diarias/mensuales y reintentos automáticos.
 - **Notificaciones en tiempo real** vía Server-Sent Events (SSE), con envío opcional por correo.
@@ -139,7 +139,8 @@ SESSION_SECRET=cambia_esto_por_un_secreto_seguro
 JWT_SECRET=cambia_esto_por_un_secreto_seguro
 JWT_EXPIRES_IN=15m
 JWT_REFRESH_SECRET=cambia_esto_por_otro_secreto
-JWT_REFRESH_EXPIRES_IN=7d
+JWT_REFRESH_EXPIRES_IN=30m   # ventana deslizante: se renueva en cada /refresh
+SESSION_MAX_HOURS=12         # tope absoluto de una sesión desde el login
 
 # Bcrypt
 BCRYPT_SALT_ROUNDS=10
@@ -158,7 +159,11 @@ GOOGLE_PRIVATE_KEY=
 DRIVE_FOLDER_ID=
 ```
 
-Iniciar Redis (si no está corriendo ya como servicio) y luego el servidor:
+Iniciar Redis con Docker (desde la raíz del proyecto, con Docker Desktop abierto) y luego el servidor:
+
+```bash
+docker compose up -d redis
+```
 
 ```bash
 pnpm dev       # Desarrollo (tsx watch, con recarga automática)
@@ -217,10 +222,12 @@ En desarrollo, el panel de monitoreo de colas (Bull Board) queda disponible en `
 | `REDIS_HOST`, `REDIS_PORT`                                          | Conexión a Redis (sesiones + colas)               | Server   |
 | `SESSION_SECRET`                                                      | Secreto de`express-session` (login Google)       | Server   |
 | `JWT_SECRET`, `JWT_EXPIRES_IN`                                      | Firma y expiración del access token               | Server   |
-| `JWT_REFRESH_SECRET`, `JWT_REFRESH_EXPIRES_IN`                      | Firma y expiración del refresh token              | Server   |
+| `JWT_REFRESH_SECRET`, `JWT_REFRESH_EXPIRES_IN`                      | Firma y vida deslizante del refresh token (def. 30m) | Server   |
+| `SESSION_MAX_HOURS`                                                   | Duración máxima de una sesión (def. 12)           | Server   |
 | `BCRYPT_SALT_ROUNDS`                                                  | Costo de hashing de contraseñas                   | Server   |
 | `RESEND_API_KEY`                                                      | API key de Resend para envío de correos           | Server   |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` | OAuth de Google (opcional)                         | Server   |
 | `VITE_API_URL`                                                        | URL base de la API                                 | Frontend |
+| `VITE_IDLE_MINUTES`, `VITE_IDLE_WARNING_SECONDS`                      | Inactividad antes del aviso (def. 15) y cuenta regresiva (def. 120) | Frontend |
 
 > Las variables de Google OAuth son opcionales y solo se necesitan si se habilita el inicio de sesión con Google o la subida de archivos a Google Drive. Sin `RESEND_API_KEY`, los correos fallarán al enviarse pero la cola los reintentará según su configuración (ver [Server/README.md](Server/README.md)).

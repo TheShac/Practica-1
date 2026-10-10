@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { meRequest } from "@/core/auth/auth.service.js";
+import { touchActivity } from "@/core/auth/session.js";
 
 const redirectByRole = (navigate, rol) => {
   if (rol === "Admin") return navigate("/admin/dashboard", { replace: true });
@@ -25,6 +26,7 @@ export default function GoogleSuccess() {
     }
 
     localStorage.setItem("token", token);
+    touchActivity();
 
     meRequest()
       .then(({ user }) => {

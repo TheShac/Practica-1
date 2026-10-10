@@ -1,4 +1,7 @@
-import { loginService, refreshTokenService, loginGoogleService, getUsuarioActualService } from './auth.service.js';
+import {
+  loginService, refreshTokenService, loginGoogleService, getUsuarioActualService,
+  getUserIdFromRefreshToken, REFRESH_TTL_SECONDS, REVOCATION_TTL_SECONDS,
+} from './auth.service.js';
 import { createSSETicket }   from '#src/core/sseTicketStore.js';
 import { revokeUserTokens }  from '#src/core/tokenRevocationStore.js';
 import passport from './google.strategy.js';
@@ -7,9 +10,18 @@ const COOKIE_OPTS = {
   httpOnly: true,
   secure:   process.env.NODE_ENV === 'production',
   sameSite: 'strict',
-  maxAge:   7 * 24 * 60 * 60 * 1000,
+  maxAge:   REFRESH_TTL_SECONDS * 1000,
   path:     '/api/auth',
 };
+
+function clearRefreshCookie(res) {
+  res.clearCookie('refresh_token', {
+    path:     COOKIE_OPTS.path,
+    secure:   COOKIE_OPTS.secure,
+    sameSite: COOKIE_OPTS.sameSite,
+    httpOnly: COOKIE_OPTS.httpOnly,
+  });
+}
 
 export async function login(req, res) {
   try {
@@ -26,16 +38,15 @@ export async function login(req, res) {
 
 export async function refresh(req, res) {
   try {
-    const refreshToken = req.cookies?.refresh_token;
-    const { accessToken } = refreshTokenService(refreshToken);
+    const { accessToken, refreshToken } = await refreshTokenService(req.cookies?.refresh_token);
+    // Ventana deslizante: cada renovación extiende la cookie.
+    res.cookie('refresh_token', refreshToken, COOKIE_OPTS);
     return res.json({ token: accessToken });
   } catch (err) {
-    res.clearCookie('refresh_token', {
-      path: COOKIE_OPTS.path,
-      secure: COOKIE_OPTS.secure,
-      sameSite: COOKIE_OPTS.sameSite
-    });
-    return res.status(err.status ?? 401).json({ message: err.message });
+    const status = err.status ?? 401;
+    // Ante un fallo transitorio (503) se conserva la cookie para poder reintentar.
+    if (status === 401) clearRefreshCookie(res);
+    return res.status(status).json({ message: err.message });
   }
 }
 
@@ -47,16 +58,19 @@ export function issueSSETicket(req, res) {
   return res.json({ ticket });
 }
 
-export function logout(req, res) {
+// No exige access token: al cerrar por inactividad el access token ya puede haber
+// expirado, así que se identifica al usuario por la cookie del refresh token.
+export async function logout(req, res) {
+  const usuarioId = getUserIdFromRefreshToken(req.cookies?.refresh_token) ?? req.user?.usuario_id;
   // Invalida todos los refresh tokens emitidos antes de este momento.
-  if (req.user?.usuario_id) {
-    revokeUserTokens(req.user.usuario_id);
+  if (usuarioId) {
+    try {
+      await revokeUserTokens(usuarioId, REVOCATION_TTL_SECONDS);
+    } catch (e) {
+      console.error('[Auth] No se pudo registrar la revocación:', e.message);
+    }
   }
-  res.clearCookie('refresh_token', {
-    path: COOKIE_OPTS.path,
-    secure: COOKIE_OPTS.secure,
-    sameSite: COOKIE_OPTS.sameSite
-  });
+  clearRefreshCookie(res);
   return res.json({ message: 'Sesión cerrada' });
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate }                  from "react-router-dom";
 import { getCountNoLeidas }             from "@/features/academico/services/notificacion.service.js";
-import { logoutRequest }                from "@/core/auth/auth.service.js";
+import { endSession }                   from "@/core/auth/session.js";
 
 export default function Topbar({ collapsed, onToggleSidebar, noLeidas = 0, onBellClick }) {
   const navigate = useNavigate();
@@ -32,13 +32,7 @@ export default function Topbar({ collapsed, onToggleSidebar, noLeidas = 0, onBel
     }
   }, [user]);
 
-  const logout = async () => {
-    try { await logoutRequest(); } catch {}
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    localStorage.removeItem("role");
-    navigate("/", { replace: true });
-  };
+  const logout = () => endSession("logout");
 
   return (
     <div

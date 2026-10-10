@@ -11,7 +11,7 @@ router.post('/refresh',        refresh);
 router.get('/google',          googleAuth);
 router.get('/google/callback', googleCallback);
 router.get('/me',              auth, me);
-router.post('/logout',         auth, logout);
+router.post('/logout',         logout);
 router.post('/sse-ticket',     auth, issueSSETicket);
 
 export default router;

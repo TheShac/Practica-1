@@ -168,7 +168,15 @@ POST /api/auth/login { rut, password }
    │
    ├─ Backend verifica RUT → bcrypt.compare(password, hash)
    ├─ Genera access token (JWT, 15 min) → retorna en body
-   └─ Genera refresh token (JWT, 7 días) → retorna en HttpOnly SameSite:Strict cookie
+   └─ Genera refresh token (JWT, 30 min deslizante) → retorna en HttpOnly SameSite:Strict cookie
+
+[Sesión e inactividad]
+   │
+   ├─ Frontend (`SessionManager`): cuenta como actividad solo clic/teclado/scroll/toque (no el mouse encima)
+   ├─ Usuario activo → renueva el access token en segundo plano (POST /auth/refresh, sin avisos)
+   ├─ Inactivo 15 min → modal con cuenta regresiva de 2 min → si no responde, logout
+   └─ POST /auth/refresh emite access + refresh nuevos (ventana deslizante), revalida al usuario en BD
+      y rechaza si la sesión supera `SESSION_MAX_HOURS` (12 h) desde el login
 
 [Petición autenticada]
    │
@@ -234,8 +242,8 @@ Para evitar exponer el JWT en URLs (y por tanto en logs del servidor):
 | Medida                        | Implementación                                                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------- |
 | Hashing de contraseñas       | bcrypt (cost factor 10)                                                                     |
-| Tokens JWT                    | Firmados con`JWT_SECRET`, access 15 min, refresh 7 días                                  |
-| Revocación de tokens         | In-memory Map`tokenRevocationStore` (invalida todos los refresh al hacer logout)          |
+| Tokens JWT                    | Firmados con`JWT_SECRET`, access 15 min, refresh 30 min deslizante (tope de sesión 12 h)                                  |
+| Revocación de tokens         | Redis (`revoked:{usuario_id}`), `tokenRevocationStore` (invalida todos los refresh al hacer logout; sobrevive reinicios)          |
 | Tickets SSE de un solo uso    | In-memory Map`sseTicketStore`, TTL 30 s, uso único                                       |
 | Sesión OAuth                 | `express-session` respaldada por Redis, cookie de 5 min, solo para el handshake de Google |
 | CORS restringido              | Solo acepta peticiones desde`FRONTEND_URL`                                                |

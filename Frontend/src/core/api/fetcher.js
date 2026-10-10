@@ -1,3 +1,5 @@
+import { refreshAccessToken, clearSession } from "@/core/auth/session.js";
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 function getHeaders(isJson = true) {
@@ -9,9 +11,7 @@ function getHeaders(isJson = true) {
 }
 
 function handleSesionExpirada() {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
-  localStorage.removeItem("role");
+  clearSession();
   const ruta = window.location.pathname;
   // Sólo permitir paths relativos seguros; descartar cualquier intento de
   // open redirect (p.ej. //evil.com o paths vacíos).
@@ -19,25 +19,10 @@ function handleSesionExpirada() {
   window.location.replace(`/?expired=1&redirect=${encodeURIComponent(safeRuta)}`);
 }
 
-async function tryRefresh() {
-  try {
-    const res = await fetch(`${API_URL}/auth/refresh`, {
-      method:      "POST",
-      credentials: "include",
-    });
-    if (!res.ok) return false;
-    const { token } = await res.json();
-    localStorage.setItem("token", token);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 async function handleResponse(res, retryFn, path) {
   if (res.status === 401 && path !== "/auth/login") {
-    const renovado = await tryRefresh();
-    if (renovado) {
+    const renovado = await refreshAccessToken();
+    if (renovado === "ok") {
       return retryFn();
     }
     handleSesionExpirada();

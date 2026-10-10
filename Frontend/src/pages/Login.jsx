@@ -2,6 +2,7 @@ import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 
 import { loginRequest, googleLoginUrl } from "@/core/auth/auth.service.js";
+import { touchActivity } from "@/core/auth/session.js";
 import { formatRut, looksLikeEmail } from "@/shared/utils/rut.js";
 
 import logoElearn from "@/assets/logo_elearn.jpeg";
@@ -23,6 +24,8 @@ export default function Login() {
   useEffect(() => {
     const googleError = searchParams.get("error");
     const resetOk = searchParams.get("reset");
+    const idle = searchParams.get("idle");
+    const expired = searchParams.get("expired");
 
     if (googleError) {
       setError(
@@ -34,9 +37,16 @@ export default function Login() {
     if (resetOk === "ok") {
       setAviso("Tu contraseña se actualizó correctamente. Ya puedes iniciar sesión.");
     }
-    if (googleError || resetOk) {
+    if (idle === "1") {
+      setAviso("Tu sesión se cerró por inactividad. Inicia sesión nuevamente.");
+    } else if (expired === "1") {
+      setAviso("Tu sesión expiró. Inicia sesión nuevamente.");
+    }
+    if (googleError || resetOk || idle || expired) {
       searchParams.delete("error");
       searchParams.delete("reset");
+      searchParams.delete("idle");
+      searchParams.delete("expired");
       setSearchParams(searchParams, { replace: true });
     }
   }, []);
@@ -56,6 +66,7 @@ export default function Login() {
       const { token, user } = await loginRequest({ rut, password });
 
       localStorage.setItem("token", token);
+      touchActivity();
       localStorage.setItem("user", JSON.stringify(user));
       localStorage.setItem("role", user.rol?.toLowerCase() || "");
 

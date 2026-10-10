@@ -1,26 +1,9 @@
-import { useState, useEffect } from "react";
-
-// Muestra un countdown y permite al usuario renovar la sesión o cerrarla
-export default function SessionExpiryModal({ show, onRenew, onLogout }) {
-  const [segundos, setSegundos] = useState(120);
-
-  useEffect(() => {
-    if (!show) { setSegundos(120); return; }
-
-    const interval = setInterval(() => {
-      setSegundos((s) => {
-        if (s <= 1) { clearInterval(interval); onLogout(); return 0; }
-        return s - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [show]);
-
+// Aviso de inactividad: muestra los segundos reales que quedan antes de cerrar la sesión.
+export default function SessionExpiryModal({ show, secondsLeft, onRenew, onLogout, renewing = false }) {
   if (!show) return null;
 
-  const mins = Math.floor(segundos / 60);
-  const secs = String(segundos % 60).padStart(2, "0");
+  const mins = Math.floor(secondsLeft / 60);
+  const secs = String(secondsLeft % 60).padStart(2, "0");
 
   return (
     <div
@@ -35,22 +18,22 @@ export default function SessionExpiryModal({ show, onRenew, onLogout }) {
         padding:        "1rem",
       }}
     >
-      <div className="panel-card" style={{ maxWidth: 420, width: "100%", margin: 0 }}>
+      <div className="panel-card" style={{ maxWidth: 420, width: "100%", margin: 0 }} role="alertdialog" aria-modal="true">
         <div className="d-flex align-items-center gap-2 mb-3">
           <i className="bi bi-clock-history fs-4" style={{ color: "#daa136" }} />
-          <h5 className="mb-0" style={{ color: "var(--text)" }}>Sesión por expirar</h5>
+          <h5 className="mb-0" style={{ color: "var(--text)" }}>Sesión inactiva</h5>
         </div>
 
         <p style={{ color: "var(--muted)", marginBottom: "0.5rem" }}>
-          Tu sesión expirará en:
+          Por inactividad, tu sesión se cerrará en:
         </p>
         <div
           style={{
-            fontSize:    32,
-            fontWeight:  700,
-            color:       segundos <= 30 ? "#ef4444" : "#daa136",
+            fontSize:     32,
+            fontWeight:   700,
+            color:        secondsLeft <= 30 ? "#ef4444" : "#daa136",
             marginBottom: "1.5rem",
-            textAlign:   "center",
+            textAlign:    "center",
           }}
         >
           {mins}:{secs}
@@ -61,11 +44,7 @@ export default function SessionExpiryModal({ show, onRenew, onLogout }) {
         </p>
 
         <div className="d-flex justify-content-end gap-2">
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-secondary"
-            onClick={onLogout}
-          >
+          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onLogout}>
             Cerrar sesión
           </button>
           <button
@@ -73,8 +52,9 @@ export default function SessionExpiryModal({ show, onRenew, onLogout }) {
             className="btn btn-sm"
             style={{ borderColor: "#daa136", color: "#daa136" }}
             onClick={onRenew}
+            disabled={renewing}
           >
-            Continuar sesión
+            {renewing ? "Renovando…" : "Continuar sesión"}
           </button>
         </div>
       </div>

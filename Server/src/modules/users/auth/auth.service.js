@@ -6,16 +6,40 @@ import { isRefreshTokenRevoked } from '#src/core/tokenRevocationStore.js';
 import { validarDominioPermitido } from '#src/utils/dominio.util.js';
 
 const ACCESS_EXPIRES  = process.env.JWT_EXPIRES_IN         || '15m';
-const REFRESH_EXPIRES = process.env.JWT_REFRESH_EXPIRES_IN || '7d';
+const REFRESH_EXPIRES = process.env.JWT_REFRESH_EXPIRES_IN || '30m';
 
-function generateTokens(payload) {
-  const accessToken = jwt.sign(payload, process.env.JWT_SECRET, {
-    expiresIn: ACCESS_EXPIRES,
-  });
-  const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_SECRET, {
+// Convierte '30m', '2h', '7d', '45s' (o un número en segundos) a segundos.
+function durationToSeconds(value) {
+  const match = /^(\d+)\s*([smhd])?$/.exec(String(value).trim());
+  if (!match) throw new Error(`Duración inválida: ${value}`);
+  const units = { s: 1, m: 60, h: 3600, d: 86400 };
+  return Number(match[1]) * units[match[2] || 's'];
+}
+
+// Vida del refresh token (ventana de inactividad del servidor: se renueva en cada /refresh).
+export const REFRESH_TTL_SECONDS = durationToSeconds(REFRESH_EXPIRES);
+// Tope absoluto de una sesión desde el login, aunque haya actividad continua.
+export const SESSION_MAX_SECONDS = Number(process.env.SESSION_MAX_HOURS || 12) * 3600;
+// Un refresh token revocado ya no puede ser válido pasado este tiempo.
+export const REVOCATION_TTL_SECONDS = SESSION_MAX_SECONDS + REFRESH_TTL_SECONDS;
+
+function signAccessToken({ usuario_id, rol }) {
+  return jwt.sign({ usuario_id, rol }, process.env.JWT_SECRET, { expiresIn: ACCESS_EXPIRES });
+}
+
+// authTime = momento del login original; se conserva al renovar para aplicar el tope absoluto.
+function signRefreshToken({ usuario_id, rol }, authTime) {
+  return jwt.sign({ usuario_id, rol, authTime }, process.env.JWT_REFRESH_SECRET, {
     expiresIn: REFRESH_EXPIRES,
   });
-  return { accessToken, refreshToken };
+}
+
+function generateTokens(payload) {
+  const authTime = Math.floor(Date.now() / 1000);
+  return {
+    accessToken:  signAccessToken(payload),
+    refreshToken: signRefreshToken(payload, authTime),
+  };
 }
 
 export async function loginService({ rut, password }) {
@@ -145,30 +169,68 @@ export async function getUsuarioActualService(usuarioId) {
   };
 }
 
-export function refreshTokenService(refreshToken) {
+// Renueva la sesión: emite un access token nuevo y un refresh token nuevo
+// (ventana deslizante), respetando el tope absoluto de la sesión.
+export async function refreshTokenService(refreshToken) {
   if (!refreshToken) {
     const err = new Error('Refresh token requerido');
     err.status = 401;
     throw err;
   }
+
+  let payload;
   try {
-    const payload = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
-
-    if (isRefreshTokenRevoked(payload.usuario_id, payload.iat)) {
-      const err = new Error('Refresh token revocado');
-      err.status = 401;
-      throw err;
-    }
-
-    const newAccessToken = jwt.sign(
-      { usuario_id: payload.usuario_id, rol: payload.rol },
-      process.env.JWT_SECRET,
-      { expiresIn: ACCESS_EXPIRES }
-    );
-    return { accessToken: newAccessToken };
-  } catch (e) {
-    const err = e.status ? e : new Error('Refresh token inválido o expirado');
-    if (!e.status) err.status = 401;
+    payload = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+  } catch {
+    const err = new Error('Refresh token inválido o expirado');
+    err.status = 401;
     throw err;
+  }
+
+  let revoked;
+  try {
+    revoked = await isRefreshTokenRevoked(payload.usuario_id, payload.iat);
+  } catch (e) {
+    console.error('[Auth] No se pudo consultar la revocación:', e.message);
+    const err = new Error('Servicio de sesión no disponible');
+    err.status = 503;
+    throw err;
+  }
+  if (revoked) {
+    const err = new Error('Refresh token revocado');
+    err.status = 401;
+    throw err;
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const authTime = payload.authTime ?? payload.iat;
+  if (now - authTime > SESSION_MAX_SECONDS) {
+    const err = new Error('La sesión alcanzó su duración máxima');
+    err.status = 401;
+    throw err;
+  }
+
+  // Revalida al usuario: toma el rol actual y descarta cuentas que ya no existen.
+  const user = await findUserById(payload.usuario_id);
+  if (!user) {
+    const err = new Error('Usuario no encontrado');
+    err.status = 401;
+    throw err;
+  }
+
+  const current = { usuario_id: user.usuario_id, rol: user.rol_nombre };
+  return {
+    accessToken:  signAccessToken(current),
+    refreshToken: signRefreshToken(current, authTime),
+  };
+}
+
+// Devuelve el usuario_id de un refresh token válido (aunque esté por expirar), o null.
+export function getUserIdFromRefreshToken(refreshToken) {
+  if (!refreshToken) return null;
+  try {
+    return jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET).usuario_id ?? null;
+  } catch {
+    return null;
   }
 }
