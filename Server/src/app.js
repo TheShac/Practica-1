@@ -5,10 +5,13 @@ import morgan       from 'morgan';
 import dotenv       from 'dotenv';
 
 import apiRouter from './routes/index.routes.js';
+import { globalLimiter } from './middlewares/rateLimiter.js';
 
 dotenv.config();
 
 const app = express();
+
+app.set('trust proxy', 1);
 
 app.use(morgan('dev'));
 app.options("/{*path}", cors());
@@ -23,6 +26,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // ── Único punto de entrada a la API ───────────────────────────────────────
-app.use('/api', apiRouter);
+app.use('/api', globalLimiter, apiRouter);
 
 export default app;
