@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { logout as cerrarSesion } from "@/core/auth/session.js";
 
 export default function Topbar({ collapsed, onToggleSidebar }) {
-  const navigate = useNavigate();
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -31,6 +30,11 @@ export default function Topbar({ collapsed, onToggleSidebar }) {
     return user.rol;
   }, [user]);
 
+  const portalTitle =
+    user?.rol === "Admin" ? "Portal Admin"
+    : user?.rol === "Secretaria" ? "Portal Profesional de Apoyo"
+    : "Portal Académico";
+
   const roleIcon = useMemo(() => {
     switch (user?.rol) {
       case "Admin":
@@ -45,10 +49,7 @@ export default function Topbar({ collapsed, onToggleSidebar }) {
   }, [user]);
 
   const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    localStorage.removeItem("role");
-    navigate("/", { replace: true });
+    cerrarSesion();
   };
 
   return (
@@ -57,6 +58,12 @@ export default function Topbar({ collapsed, onToggleSidebar }) {
       style={{
         background: "#2a406a",
         borderBottom: "1px solid rgba(0,0,0,.2)",
+        // Fijo arriba al hacer scroll (debajo de modales, que usan z-index mayor)
+        height: 73, // igual a la cabecera del Sidebar
+        boxSizing: "border-box",
+        position: "sticky",
+        top: 0,
+        zIndex: 1020,
       }}
     >
       <div className="d-flex align-items-center gap-3">
@@ -79,7 +86,7 @@ export default function Topbar({ collapsed, onToggleSidebar }) {
             fontSize: "16px",
           }}
         >
-          Portal Académico
+          {portalTitle}
         </span>
       </div>
 

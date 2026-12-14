@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 import { loginRequest } from "@/core/auth/auth.service.js";
+import { homeFor, saveSession, takeLogoutMotivo } from "@/core/auth/session.js";
 import { formatRut, looksLikeEmail } from "@/shared/utils/rut.js";
 
 import logoElearn from "@/assets/logo_elearn.jpeg";
@@ -16,12 +17,10 @@ export default function Login() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // Aviso si la sesión anterior se cerró sola (inactividad, duración máxima...)
+  const [aviso] = useState(() => takeLogoutMotivo());
 
-  const redirectByRole = (rol) => {
-    if (rol === "Admin") return navigate("/admin/dashboard");
-    if (rol === "Secretaria") return navigate("/secretaria/dashboard");
-    return navigate("/academico/dashboard");
-  };
+  const redirectByRole = (rol) => navigate(homeFor(rol), { replace: true });
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -29,15 +28,11 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const { token, user } = await loginRequest({ rut, password });
-
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(user));
-      localStorage.setItem("role", user.rol?.toLowerCase() || "");
-
-      redirectByRole(user.rol);
+      const data = await loginRequest({ rut, password });
+      saveSession(data, { nuevaSesion: true });
+      redirectByRole(data.user.rol);
     } catch (err) {
-      if (err?.response?.status === 401) {
+      if (err?.status === 401) {
         setError("Rut o contraseña incorrectos.");
       } else {
         setError("No se pudo iniciar sesión. Intente nuevamente.");
@@ -79,6 +74,22 @@ export default function Login() {
                 <div style={{ color: "var(--muted)" }}>Ingreso</div>
               </div>
             </div>
+
+            {aviso && !error && (
+              <div
+                className="alert py-2"
+                role="status"
+                style={{
+                  background: "rgba(234,179,8,.12)",
+                  border: "1px solid rgba(234,179,8,.4)",
+                  color: "#fff",
+                  borderRadius: 12,
+                }}
+              >
+                <i className="bi bi-clock-history me-2" />
+                {aviso}
+              </div>
+            )}
 
             {error && (
               <div

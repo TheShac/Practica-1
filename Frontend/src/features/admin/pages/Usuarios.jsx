@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import BtnNuevo  from "@/shared/components/ui/buttons/BtnCreate.jsx";
 import Toast     from "@/shared/components/ui/feedback/Toast.jsx";
+import Pagination from "@/shared/components/ui/pagination/Pagination.jsx";
+import { usePagination } from "@/shared/hooks/usePagination.js";
+import { getSession } from "@/core/auth/session.js";
 
 import { getUsuarios, getUsuarioPerfil, createUsuario, updateUsuario, updateUsuarioPerfil, updatePassword, deleteUsuario } from "@/features/admin/services/usuario.service.js";
 import { getRoles, getRolesAcademico } from "@/features/admin/services/roles.service.js";
@@ -204,6 +207,9 @@ export default function AdminUsuarios() {
     } catch (err) { showToast(err.message, "error"); }
   };
 
+  const pagination = usePagination(usuarios, 15);
+  const miId = getSession()?.usuario_id;
+
   return (
     <div>
       <Toast show={toast.show} message={toast.message} type={toast.type} onClose={hideToast} />
@@ -225,6 +231,7 @@ export default function AdminUsuarios() {
               <table className="table table-dark table-dark-custom align-middle fa-table">
                 <thead>
                   <tr>
+                    <th className="col-num">#</th>
                     <th>RUT</th>
                     <th>Nombre</th>
                     <th>Rol</th>
@@ -233,8 +240,9 @@ export default function AdminUsuarios() {
                   </tr>
                 </thead>
                 <tbody>
-                  {usuarios.map((u) => (
+                  {pagination.pageItems.map((u, i) => (
                     <tr key={u.usuario_id}>
+                      <td className="col-num">{pagination.offset + i + 1}</td>
                       <td>{u.rut}</td>
                       <td>{u.primer_nombre} {u.primer_apellido}</td>
                       <td><span className="badge-status badge-aceptado">{u.rol_nombre}</span></td>
@@ -246,18 +254,25 @@ export default function AdminUsuarios() {
                         <button className="btn btn-sm me-2" style={{ borderColor: "#0ea5e9", color: "#0ea5e9" }} onClick={() => openPass(u)}>
                           <i className="bi bi-key" />
                         </button>
-                        <button className="btn btn-sm" style={{ borderColor: "#ef4444", color: "#ef4444" }} onClick={() => handleDelete(u.usuario_id)}>
+                        <button
+                          className="btn btn-sm"
+                          style={{ borderColor: "#ef4444", color: "#ef4444" }}
+                          onClick={() => handleDelete(u.usuario_id)}
+                          disabled={u.usuario_id === miId}
+                          title={u.usuario_id === miId ? "No puedes eliminar tu propio usuario" : "Eliminar"}
+                        >
                           <i className="bi bi-trash" />
                         </button>
                       </td>
                     </tr>
                   ))}
                   {usuarios.length === 0 && (
-                    <tr><td colSpan="5" style={{ color: "var(--muted)" }}>Sin usuarios.</td></tr>
+                    <tr><td colSpan="6" style={{ color: "var(--muted)" }}>Sin usuarios.</td></tr>
                   )}
                 </tbody>
               </table>
             </div>
+            <Pagination pagination={pagination} label="usuarios" />
           </div>
         )}
       </div>
@@ -283,6 +298,7 @@ export default function AdminUsuarios() {
         form={formEdit}
         setForm={setFormEdit}
         editingRolId={editingRolId}
+        esUnoMismo={editingId === miId}
       />
 
       <ModalCambiarPassword

@@ -6,7 +6,7 @@ const PROGRAMAS = [
   { programa_id: 2, nombre: "DOCTORADO" },
 ];
 
-export default function ModalEditarUsuario({ show, onClose, onSubmit, saving, roles, rolesAca, form, setForm, editingRolId }) {
+export default function ModalEditarUsuario({ show, onClose, onSubmit, saving, roles, rolesAca, form, setForm, editingRolId, esUnoMismo = false }) {
 
   const isAcademico = Number(form.rol_id) === 3;
 
@@ -94,6 +94,8 @@ export default function ModalEditarUsuario({ show, onClose, onSubmit, saving, ro
           <select
             className="form-select input-dark"
             value={form.rol_id || ""}
+            disabled={esUnoMismo}
+            title={esUnoMismo ? "No puedes cambiar tu propio rol" : undefined}
             onChange={(e) => {
               const nuevoRol = e.target.value ? Number(e.target.value) : "";
               setForm((p) => ({ ...p, rol_id: nuevoRol, programas: Number(nuevoRol) === 3 ? p.programas : [] }));
@@ -102,6 +104,9 @@ export default function ModalEditarUsuario({ show, onClose, onSubmit, saving, ro
             <option value="">Seleccione...</option>
             {roles.map((r) => <option key={r.rol_id} value={r.rol_id}>{r.nombre}</option>)}
           </select>
+          {esUnoMismo && (
+            <div style={{ color: "var(--muted)", fontSize: 12, marginTop: 4 }}>No puedes cambiar tu propio rol.</div>
+          )}
         </div>
 
         {isAcademico && (

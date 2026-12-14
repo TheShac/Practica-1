@@ -85,7 +85,18 @@ export default function Sidebar({ collapsed }) {
         flexDirection: "column",
       }}
     >
-      <div className="d-flex align-items-center gap-2 mb-4">
+      {/* Cabecera con la misma altura y línea inferior que el Topbar */}
+      <div
+        className="d-flex align-items-center gap-2"
+        style={{
+          height: 73,
+          margin: "-20px -15px 16px",
+          padding: "0 15px",
+          borderBottom: "1px solid rgba(0,0,0,.2)",
+          boxSizing: "border-box",
+          flexShrink: 0,
+        }}
+      >
         <img
           src="/logo_UTA.png"
           alt="UTA"

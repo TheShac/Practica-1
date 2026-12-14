@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
 import { getUsuarios, updateUsuario } from "@/features/admin/services/usuario.service.js";
+import Pagination from "@/shared/components/ui/pagination/Pagination.jsx";
+import { usePagination } from "@/shared/hooks/usePagination.js";
+import { getSession } from "@/core/auth/session.js";
+
+// Roles que usa el sistema para dar permisos: no se renombran ni eliminan
+const ROLES_BASE = ["Admin", "Secretaria", "Academico"];
 import { getRoles, getRolesAcademico, createRol, updateRol, deleteRol, createRolAcademico, updateRolAcademico, deleteRolAcademico } from "@/features/admin/services/roles.service.js";
 
 const PROGRAMAS = [
@@ -139,6 +145,12 @@ export default function AdminRoles() {
     } catch (err) { alert(err.message); }
   };
 
+  // Paginación (los hooks van antes del return anticipado)
+  const rolesPag    = usePagination(roles, 5);
+  const rolesAcaPag = usePagination(rolesAca, 5);
+  const usuariosPag = usePagination(usuarios, 10);
+  const miId = getSession()?.usuario_id;
+
   if (loading) return <div style={{ color: "var(--muted)" }}>Cargando...</div>;
 
   return (
@@ -157,13 +169,15 @@ export default function AdminRoles() {
             <table className="table table-dark table-dark-custom align-middle fa-table mb-3">
               <thead>
                 <tr>
+                  <th className="col-num">#</th>
                   <th>Nombre</th>
                   <th className="text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody>
-                {roles.map((r) => (
+                {rolesPag.pageItems.map((r, i) => (
                   <tr key={r.rol_id}>
+                    <td className="col-num">{rolesPag.offset + i + 1}</td>
                     <td>
                       {editingRol?.rol_id === r.rol_id ? (
                         <input
@@ -183,6 +197,10 @@ export default function AdminRoles() {
                             <i className="bi bi-x" />
                           </button>
                         </>
+                      ) : ROLES_BASE.includes(r.nombre) ? (
+                        <span style={{ color: "var(--muted)", fontSize: 12 }} title="Rol del sistema: no se puede modificar">
+                          <i className="bi bi-lock" /> Sistema
+                        </span>
                       ) : (
                         <>
                           <button className="btn btn-sm me-2" style={{ borderColor: "#f97316", color: "#f97316" }} onClick={() => setEditingRol({ ...r })}>
@@ -198,7 +216,8 @@ export default function AdminRoles() {
                 ))}
               </tbody>
             </table>
-            <div className="d-flex gap-2">
+            <Pagination pagination={rolesPag} label="roles" />
+            <div className="d-flex gap-2 mt-3">
               <input
                 className="form-control input-dark"
                 placeholder="Nuevo rol..."
@@ -220,13 +239,15 @@ export default function AdminRoles() {
             <table className="table table-dark table-dark-custom align-middle fa-table mb-3">
               <thead>
                 <tr>
+                  <th className="col-num">#</th>
                   <th>Tipo</th>
                   <th className="text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody>
-                {rolesAca.map((r) => (
+                {rolesAcaPag.pageItems.map((r, i) => (
                   <tr key={r.rolaca_id}>
+                    <td className="col-num">{rolesAcaPag.offset + i + 1}</td>
                     <td>
                       {editingRolAca?.rolaca_id === r.rolaca_id ? (
                         <input
@@ -261,7 +282,8 @@ export default function AdminRoles() {
                 ))}
               </tbody>
             </table>
-            <div className="d-flex gap-2">
+            <Pagination pagination={rolesAcaPag} label="tipos" />
+            <div className="d-flex gap-2 mt-3">
               <input
                 className="form-control input-dark"
                 placeholder="Nuevo tipo de contrato..."
@@ -307,6 +329,7 @@ export default function AdminRoles() {
             <table className="table table-dark table-dark-custom align-middle fa-table">
               <thead>
                 <tr>
+                  <th className="col-num">#</th>
                   <th>RUT</th>
                   <th>Usuario</th>
                   <th>Rol</th>
@@ -319,7 +342,7 @@ export default function AdminRoles() {
               </thead>
 
               <tbody>
-                {usuarios.map((u) => {
+                {usuariosPag.pageItems.map((u, i) => {
                   const rolAcademico =
                     roles.find(
                       (r) =>
@@ -345,6 +368,7 @@ export default function AdminRoles() {
 
                   return (
                     <tr key={u.usuario_id}>
+                      <td className="col-num">{usuariosPag.offset + i + 1}</td>
                       <td>{u.rut}</td>
 
                       <td>
@@ -356,6 +380,8 @@ export default function AdminRoles() {
                       <td>
                         <select
                           className="form-select input-dark form-select-sm"
+                          disabled={u.usuario_id === miId}
+                          title={u.usuario_id === miId ? "No puedes cambiar tu propio rol" : undefined}
                           value={
                             u.rol_id || ""
                           }
@@ -693,7 +719,7 @@ export default function AdminRoles() {
                 {usuarios.length ===
                   0 && (
                   <tr>
-                    <td colSpan="6">
+                    <td colSpan="7">
                       Sin usuarios.
                     </td>
                   </tr>
@@ -701,6 +727,7 @@ export default function AdminRoles() {
               </tbody>
             </table>
           </div>
+          <Pagination pagination={usuariosPag} label="usuarios" />
         </div>
       </div>
     </div>

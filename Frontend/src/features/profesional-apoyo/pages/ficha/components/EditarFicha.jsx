@@ -37,7 +37,7 @@ import { listIntervencionesDeAcademico, createIntervencionParaAcademico, updateI
   from "@/features/profesional-apoyo/services/produccion-cientifica/intervencion.service";
 
 // Consultoría
-import { createConsultoriaParaAcademico, updateConsultoriaParaAcademico, deleteConsultoriaParaAcademico }
+import { listConsultoriasDeAcademico, createConsultoriaParaAcademico, updateConsultoriaParaAcademico, deleteConsultoriaParaAcademico }
   from "@/features/profesional-apoyo/services/produccion-cientifica/consultoria.service";
 
 const SECCIONES_CONFIG = {
@@ -328,9 +328,7 @@ export default function EditarFicha() {
     const [fichaRes, intervencionesRes, consultoriasRes] = await Promise.all([
       getFichaAcademica(usuarioId),
       listIntervencionesDeAcademico(usuarioId),
-      fetch(`${import.meta.env.VITE_API_URL}/consultorias/academico/${usuarioId}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      }).then((r) => r.json()),
+      listConsultoriasDeAcademico(usuarioId),
     ]);
     setData({
       ...fichaRes,
@@ -349,9 +347,7 @@ export default function EditarFicha() {
             getAcademicos(),
             getCategorias(),
             listIntervencionesDeAcademico(usuarioId),
-            fetch(`${import.meta.env.VITE_API_URL}/consultorias/academico/${usuarioId}`, {
-              headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-            }).then((r) => r.json()),
+            listConsultoriasDeAcademico(usuarioId),
           ]);
         setData({
           ...fichaRes,

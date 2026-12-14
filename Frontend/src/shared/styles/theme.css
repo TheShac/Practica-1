@@ -427,3 +427,50 @@ input-dark,
   from { opacity: 0; transform: scale(.96); }
   to { opacity: 1; transform: scale(1); }
 }
+/* Columna de numeración (#) en tablas paginadas */
+.col-num {
+  width: 64px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de paginación: info a la izquierda (con aire) y botones al centro */
+.pagination-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px 4px;
+}
+
+.pagination-bar__info {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pagination-bar__info strong {
+  color: inherit;
+  font-weight: 600;
+}
+
+.pagination-bar__pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pagination-bar__gap {
+  color: var(--muted);
+  padding: 0 2px;
+}
+
+/* En pantallas angostas: botones arriba al centro, info debajo */
+@media (max-width: 640px) {
+  .pagination-bar {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .pagination-bar__pages { order: -1; }
+  .pagination-bar > :last-child { display: none; }
+}

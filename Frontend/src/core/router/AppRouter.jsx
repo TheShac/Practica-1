@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
  
 import Login from "@/pages/Login.jsx";
-import ProtectedRoute from "@/core/auth/ProtectedRoute.jsx";
+import ProtectedRoute, { FallbackRedirect, PublicOnlyRoute } from "@/core/auth/ProtectedRoute.jsx";
  
 // ── Layouts ───────────────────────────────────────────────
 import AcademicLayout   from "@/core/layouts/AcademicLayout.jsx";
@@ -35,13 +35,20 @@ import AdminRoles     from "@/features/admin/pages/Roles.jsx";
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Login />} />
+      <Route
+        path="/"
+        element={
+          <PublicOnlyRoute>
+            <Login />
+          </PublicOnlyRoute>
+        }
+      />
 
       {/* ACADEMICO */}
       <Route
         path="/academico"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Academico"]}>
             <AcademicLayout />
           </ProtectedRoute>
         }
@@ -57,13 +64,14 @@ export default function App() {
         <Route path="patentes" element={<Patente />} />
         <Route path="intervencion" element={<ProyectoIntervencion />} />
         <Route path="consultorias" element={<Consultorias />} />
+        <Route path="*" element={<FallbackRedirect />} />
       </Route>
 
       {/* SECRETARIA */}
       <Route
         path="/secretaria"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Secretaria"]}>
             <SecretariaLayout />
           </ProtectedRoute>
         }
@@ -74,13 +82,14 @@ export default function App() {
         <Route path="ficha/:usuarioId/editar" element={<EditarFicha />} />
         <Route path="reportes" element={<ReportesSecretaria />} />
         <Route path="notificaciones" element={<Notificaciones />} />
+        <Route path="*" element={<FallbackRedirect />} />
       </Route>
 
       {/* ADMIN */}
       <Route
         path="/admin"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Admin"]}>
             <AdminLayout />
           </ProtectedRoute>
         }
@@ -89,9 +98,11 @@ export default function App() {
         <Route path="dashboard"  element={<AdminDashboard />} />
         <Route path="usuarios"   element={<AdminUsuarios />} />
         <Route path="roles"      element={<AdminRoles />} />
+        <Route path="*" element={<FallbackRedirect />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* Rutas inexistentes (también dentro de cada portal) → inicio de su rol */}
+      <Route path="*" element={<FallbackRedirect />} />
     </Routes>
   );
 }

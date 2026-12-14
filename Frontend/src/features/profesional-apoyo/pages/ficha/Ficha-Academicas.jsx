@@ -6,6 +6,8 @@ import {
   downloadFichaExcelMagister,
 } from "@/features/profesional-apoyo/services/ficha.service.js";
 import FichaAcademicaModal from "@/features/profesional-apoyo/components/fichaModal/FichaAcademicaModal.jsx";
+import Pagination from "@/shared/components/ui/pagination/Pagination.jsx";
+import { usePagination } from "@/shared/hooks/usePagination.js";
 
 const ITEMS_PER_PAGE = 15;
 
@@ -34,7 +36,6 @@ export default function FichaAcademicas() {
   const [programaFilter, setProgramaFilter] = useState("");
   const [tipoFilter, setTipoFilter]       = useState("");
   const [selected, setSelected]           = useState(null);
-  const [currentPage, setCurrentPage]     = useState(1);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -85,18 +86,10 @@ export default function FichaAcademicas() {
     });
   }, [academicos, search, programaFilter, tipoFilter]);
 
-  const totalPages = Math.ceil(filteredAcademicos.length / ITEMS_PER_PAGE);
+  const pagination = usePagination(filteredAcademicos, ITEMS_PER_PAGE);
 
-  const paginatedAcademicos = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filteredAcademicos.slice(start, start + ITEMS_PER_PAGE);
-  }, [filteredAcademicos, currentPage]);
-
-  useEffect(() => { setCurrentPage(1); }, [search, programaFilter, tipoFilter]);
-
-  function changePage(page) {
-    if (page >= 1 && page <= totalPages) setCurrentPage(page);
-  }
+  // Al cambiar búsqueda o filtros se vuelve a la página 1
+  const withReset = (setter) => (e) => { setter(e.target.value); pagination.reset(); };
 
   async function handleDownload(usuarioId) {
     try {
@@ -142,7 +135,7 @@ export default function FichaAcademicas() {
                 style={{ paddingLeft: 38 }}
                 placeholder="Buscar por nombre, rut, email..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={withReset(setSearch)}
               />
             </div>
 
@@ -151,7 +144,7 @@ export default function FichaAcademicas() {
               className="form-select input-dark"
               style={{ width: 180 }}
               value={programaFilter}
-              onChange={(e) => setProgramaFilter(e.target.value)}
+              onChange={withReset(setProgramaFilter)}
             >
               <option value="">Todos los programas</option>
               {programasDisponibles.map((p) => (
@@ -164,7 +157,7 @@ export default function FichaAcademicas() {
               className="form-select input-dark"
               style={{ width: 180 }}
               value={tipoFilter}
-              onChange={(e) => setTipoFilter(e.target.value)}
+              onChange={withReset(setTipoFilter)}
             >
               <option value="">Todos los tipos</option>
               {tiposDisponibles.map((t) => (
@@ -189,6 +182,7 @@ export default function FichaAcademicas() {
                 <table className="table table-dark table-dark-custom align-middle fa-table">
                   <thead>
                     <tr>
+                      <th className="col-num">#</th>
                       <th>RUT</th>
                       <th>Nombre</th>
                       <th>Email</th>
@@ -197,8 +191,9 @@ export default function FichaAcademicas() {
                     </tr>
                   </thead>
                   <tbody>
-                    {paginatedAcademicos.map((a) => (
+                    {pagination.pageItems.map((a, i) => (
                       <tr key={a.usuario_id}>
+                        <td className="col-num">{pagination.offset + i + 1}</td>
                         <td>{a.rut}</td>
                         <td>{a.primer_nombre} {a.segundo_nombre || ""} {a.primer_apellido} {a.segundo_apellido || ""}</td>
                         <td>{a.correos ? a.correos.split("||").join(", ") : "Sin correo"}</td>
@@ -243,9 +238,9 @@ export default function FichaAcademicas() {
                       </tr>
                     ))}
 
-                    {paginatedAcademicos.length === 0 && (
+                    {pagination.pageItems.length === 0 && (
                       <tr>
-                        <td colSpan="5" style={{ color: "var(--muted)" }}>Sin registros.</td>
+                        <td colSpan="6" style={{ color: "var(--muted)" }}>Sin registros.</td>
                       </tr>
                     )}
                   </tbody>
@@ -253,19 +248,7 @@ export default function FichaAcademicas() {
               </div>
             </div>
 
-            {totalPages > 1 && (
-              <div className="d-flex justify-content-center mt-4 gap-2 fa-pagination">
-                <button className="btn btn-sm btn-outline-light" disabled={currentPage === 1} onClick={() => changePage(currentPage - 1)}>«</button>
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <button
-                    key={i + 1}
-                    className={`btn btn-sm ${currentPage === i + 1 ? "btn-primary" : "btn-outline-light"}`}
-                    onClick={() => changePage(i + 1)}
-                  >{i + 1}</button>
-                ))}
-                <button className="btn btn-sm btn-outline-light" disabled={currentPage === totalPages} onClick={() => changePage(currentPage + 1)}>»</button>
-              </div>
-            )}
+            <Pagination pagination={pagination} label="académicos" />
           </>
         )}
       </div>
