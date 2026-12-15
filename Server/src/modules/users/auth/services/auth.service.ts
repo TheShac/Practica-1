@@ -6,9 +6,10 @@ import { env } from "#src/config/env.js";
 import { AppError } from "#src/utils/app-error.js";
 import type { AuthUser, Rol } from "#src/middlewares/auth.middleware.js";
 import { rol, usuario } from "#src/modules/users/user/schema/user.schema.js";
-import type { LoginBody } from "#src/modules/users/auth/validations/auth.validation.js";
+import type { CambiarClaveBody, LoginBody } from "#src/modules/users/auth/validations/auth.validation.js";
 import {
-  IDLE_SEGUNDOS_SESION, buscarPorRefresh, crearSesion, nuevoRefreshToken, revocarSesion, rotarSesion,
+  IDLE_SEGUNDOS_SESION, buscarPorRefresh, crearSesion, nuevoRefreshToken, revocarOtrasSesiones, revocarSesion,
+  rotarSesion,
   type Cliente,
 } from "#src/modules/users/auth/services/sesion.service.js";
 
@@ -120,4 +121,20 @@ export async function logout(refreshToken: string | undefined, sesionId?: number
   }
   if (sesionId) await revocarSesion(sesionId);
   return { message: "Sesión cerrada" };
+}
+
+// ── Cambio de contraseña del propio usuario ────────────────────────────────
+// Verifica la clave actual, guarda la nueva y cierra sus otras sesiones (la actual sigue).
+export async function cambiarClave(reqUser: AuthUser, { actual, nueva }: CambiarClaveBody) {
+  const user = await datosUsuario("usuario_id", reqUser.usuario_id);
+  if (!user) throw new AppError(404, "Usuario no encontrado");
+
+  const ok = await bcrypt.compare(actual, user.contrasena);
+  if (!ok) throw new AppError(400, "La clave actual no es correcta", "CLAVE_ACTUAL_INCORRECTA");
+
+  const contrasena = await bcrypt.hash(nueva, env.BCRYPT_SALT_ROUNDS);
+  await db.update(usuario).set({ contrasena }).where(eq(usuario.usuario_id, reqUser.usuario_id));
+
+  const cerradas = await revocarOtrasSesiones(reqUser.usuario_id, reqUser.sid);
+  return { message: "Contraseña actualizada", sesionesCerradas: cerradas };
 }

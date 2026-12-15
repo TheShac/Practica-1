@@ -1,8 +1,7 @@
 import ExcelJS, { type Borders, type CellValue, type Fill, type Worksheet } from "exceljs";
 import { notFound } from "#src/utils/app-error.js";
-import {
-  getAcademicoFullProfile, getProgramasDeUsuario,
-} from "#src/modules/users/user/services/user.service.js";
+import { getAcademicoFullProfile } from "#src/modules/users/perfil/services/perfil.service.js";
+import { getProgramasDeUsuario } from "#src/modules/users/user/services/user.service.js";
 import {
   getFichaByUsuario, getFichaByUsuarioMagister, type FichaBase, type FichaMagister,
 } from "#src/modules/profesional-apoyo/ficha/services/ficha.service.js";

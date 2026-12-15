@@ -1,0 +1,15 @@
+// Política de contraseñas para cuando el usuario cambia su propia clave.
+
+export const REGLAS_CLAVE: { id: string; mensaje: string; cumple: (clave: string) => boolean }[] = [
+  { id: "minuscula", mensaje: "Al menos una minúscula", cumple: (c) => /[a-záéíóúñü]/.test(c) },
+  { id: "mayuscula", mensaje: "Al menos una mayúscula", cumple: (c) => /[A-ZÁÉÍÓÚÑÜ]/.test(c) },
+  { id: "numero", mensaje: "Al menos un número", cumple: (c) => /\d/.test(c) },
+  { id: "especial", mensaje: "Al menos un caracter especial", cumple: (c) => /[^A-Za-z0-9áéíóúÁÉÍÓÚñÑüÜ\s]/.test(c) },
+  { id: "largo", mensaje: "Mínimo 8 caracteres", cumple: (c) => c.length >= 8 },
+  { id: "repetidos", mensaje: "No debe contener 3 o más caracteres iguales seguidos", cumple: (c) => !/(.)\1\1/.test(c) },
+];
+
+// Devuelve el primer incumplimiento, o null si la clave es válida.
+export function validarClave(clave: string): string | null {
+  return REGLAS_CLAVE.find((r) => !r.cumple(clave))?.mensaje ?? null;
+}

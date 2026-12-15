@@ -32,6 +32,9 @@ import AdminDashboard from "@/features/admin/pages/Dashboard.jsx";
 import AdminUsuarios  from "@/features/admin/pages/Usuarios.jsx";
 import AdminRoles     from "@/features/admin/pages/Roles.jsx";
 
+// ── Cuenta (perfil básico Secretaria / Admin) ─────────────
+import PerfilBasico from "@/features/cuenta/pages/PerfilBasico.jsx";
+
 export default function App() {
   return (
     <Routes>
@@ -82,6 +85,7 @@ export default function App() {
         <Route path="ficha/:usuarioId/editar" element={<EditarFicha />} />
         <Route path="reportes" element={<ReportesSecretaria />} />
         <Route path="notificaciones" element={<Notificaciones />} />
+        <Route path="perfil" element={<PerfilBasico />} />
         <Route path="*" element={<FallbackRedirect />} />
       </Route>
 
@@ -98,6 +102,7 @@ export default function App() {
         <Route path="dashboard"  element={<AdminDashboard />} />
         <Route path="usuarios"   element={<AdminUsuarios />} />
         <Route path="roles"      element={<AdminRoles />} />
+        <Route path="perfil"     element={<PerfilBasico />} />
         <Route path="*" element={<FallbackRedirect />} />
       </Route>
 

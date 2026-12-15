@@ -1,12 +1,11 @@
 import type { CookieOptions, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "#src/config/env.js";
+import { currentUser } from "#src/middlewares/auth.middleware.js";
 import * as service from "#src/modules/users/auth/services/auth.service.js";
 
 const COOKIE = "refresh_token";
 
-// Front y API pueden estar en dominios distintos (Vercel / Dokploy): en producción
-// la cookie debe ser SameSite=None + Secure. En local (http) basta con Lax.
 const produccion = env.NODE_ENV === "production";
 const cookieOptions: CookieOptions = {
   httpOnly: true,
@@ -47,4 +46,8 @@ export async function logout(req: Request, res: Response) {
   const result = await service.logout(req.cookies?.[COOKIE], sid);
   res.clearCookie(COOKIE, { ...cookieOptions, maxAge: undefined });
   res.json(result);
+}
+
+export async function cambiarClave(req: Request, res: Response) {
+  res.json(await service.cambiarClave(currentUser(req), req.body));
 }

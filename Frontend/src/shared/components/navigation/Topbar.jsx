@@ -1,55 +1,49 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { logout as cerrarSesion } from "@/core/auth/session.js";
+import Toast from "@/shared/components/ui/feedback/Toast.jsx";
+import ModalCambiarClave from "@/shared/components/modals/cambiarClave/ModalCambiarClave.jsx";
 
-export default function Topbar({ collapsed, onToggleSidebar }) {
-  const [user, setUser] = useState(null);
+const PORTAL = {
+  Admin: { titulo: "Portal Admin", rol: "Admin", icono: "bi-shield-lock", perfil: "/admin/perfil" },
+  Secretaria: { titulo: "Portal Profesional de Apoyo", rol: "Profesional de Apoyo", icono: "bi-briefcase", perfil: "/secretaria/perfil" },
+  Academico: { titulo: "Portal Académico", rol: "Académico", icono: "bi-mortarboard", perfil: "/academico/perfil" },
+};
 
+function leerUsuario() {
+  try {
+    return JSON.parse(localStorage.getItem("user")) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export default function Topbar({ onToggleSidebar }) {
+  const navigate = useNavigate();
+  const [user] = useState(leerUsuario);
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const [modalClave, setModalClave] = useState(false);
+  const [toast, setToast] = useState({ show: false, message: "" });
+  const menuRef = useRef(null);
+
+  const portal = PORTAL[user?.rol] ?? PORTAL.Academico;
+
+  // Cerrar el menú al hacer clic afuera o con Escape
   useEffect(() => {
-    const raw = localStorage.getItem("user");
-    if (raw) {
-      try {
-        setUser(JSON.parse(raw));
-      } catch {
-        setUser(null);
-      }
-    }
-  }, []);
+    if (!menuAbierto) return;
+    const onClick = (e) => { if (!menuRef.current?.contains(e.target)) setMenuAbierto(false); };
+    const onKey = (e) => { if (e.key === "Escape") setMenuAbierto(false); };
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuAbierto]);
 
-  const displayName = useMemo(() => {
-    if (user?.nombre) return user.nombre;
-    return "Usuario";
-  }, [user]);
-
-  const displayRole = useMemo(() => {
-    if (!user?.rol) return "—";
-
-    if (user.rol === "Secretaria") {
-      return "Profesional de Apoyo";
-    }
-
-    return user.rol;
-  }, [user]);
-
-  const portalTitle =
-    user?.rol === "Admin" ? "Portal Admin"
-    : user?.rol === "Secretaria" ? "Portal Profesional de Apoyo"
-    : "Portal Académico";
-
-  const roleIcon = useMemo(() => {
-    switch (user?.rol) {
-      case "Admin":
-        return "bi-shield-lock";
-      case "Secretaria":
-        return "bi-briefcase";
-      case "Academico":
-        return "bi-mortarboard";
-      default:
-        return "bi-person-circle";
-    }
-  }, [user]);
-
-  const logout = () => {
-    cerrarSesion();
+  const elegir = (accion) => () => {
+    setMenuAbierto(false);
+    accion();
   };
 
   return (
@@ -58,9 +52,9 @@ export default function Topbar({ collapsed, onToggleSidebar }) {
       style={{
         background: "#2a406a",
         borderBottom: "1px solid rgba(0,0,0,.2)",
-        // Fijo arriba al hacer scroll (debajo de modales, que usan z-index mayor)
         height: 73, // igual a la cabecera del Sidebar
         boxSizing: "border-box",
+        // Fijo arriba al hacer scroll (debajo de modales, que usan z-index mayor)
         position: "sticky",
         top: 0,
         zIndex: 1020,
@@ -70,54 +64,60 @@ export default function Topbar({ collapsed, onToggleSidebar }) {
         <button
           className="btn btn-sm"
           onClick={onToggleSidebar}
-          style={{
-            background: "transparent",
-            border: "1px solid rgba(255,255,255,.25)",
-            color: "#fff",
-          }}
+          aria-label="Mostrar u ocultar menú lateral"
+          style={{ background: "transparent", border: "1px solid rgba(255,255,255,.25)", color: "#fff" }}
         >
           <i className="bi bi-list fs-5" />
         </button>
 
-        <span
-          style={{
-            color: "#daa136",
-            fontWeight: 600,
-            fontSize: "16px",
-          }}
+        <span style={{ color: "#daa136", fontWeight: 600, fontSize: "16px" }}>{portal.titulo}</span>
+      </div>
+
+      {/* Menú de usuario */}
+      <div className="position-relative" ref={menuRef}>
+        <button
+          type="button"
+          className="user-menu-trigger"
+          onClick={() => setMenuAbierto((v) => !v)}
+          aria-haspopup="menu"
+          aria-expanded={menuAbierto}
         >
-          {portalTitle}
-        </span>
-      </div>
-
-      <div className="d-flex align-items-center gap-3">
-        <div className="d-flex align-items-center gap-2">
-          <div
-            className="d-flex align-items-center justify-content-center rounded-circle"
-            style={{
-              width: 38,
-              height: 38,
-              background: "rgba(255,255,255,.15)",
-            }}
-          >
-            <i className={`bi ${roleIcon} fs-3 text-white`} />
-          </div>
-
-          <div style={{ lineHeight: 1.1 }}>
-            <div style={{ color: "#fff", fontWeight: 600, fontSize: "14px" }}>
-              {displayName}
-            </div>
-            <div style={{ color: "rgba(255,255,255,.75)", fontSize: "12px" }}>
-              {displayRole}
-            </div>
-          </div>
-        </div>
-
-        <button className="btn btn-sm btn-outline-light" onClick={logout}>
-          <i className="bi bi-box-arrow-right me-2" />
-          Salir
+          <span className="user-menu-avatar">
+            <i className={`bi ${portal.icono} fs-4 text-white`} />
+          </span>
+          <span className="text-start" style={{ lineHeight: 1.1 }}>
+            <span className="d-block" style={{ color: "#fff", fontWeight: 600, fontSize: "14px" }}>
+              {user?.nombre || "Usuario"}
+            </span>
+            <span className="d-block" style={{ color: "rgba(255,255,255,.75)", fontSize: "12px" }}>
+              {portal.rol}
+            </span>
+          </span>
+          <i className={`bi bi-chevron-${menuAbierto ? "up" : "down"} text-white-50 small`} />
         </button>
+
+        {menuAbierto && (
+          <div className="user-menu" role="menu">
+            <button type="button" role="menuitem" className="user-menu-item" onClick={elegir(() => navigate(portal.perfil))}>
+              <i className="bi bi-person" /> Perfil
+            </button>
+            <button type="button" role="menuitem" className="user-menu-item" onClick={elegir(() => setModalClave(true))}>
+              <i className="bi bi-key" /> Cambiar contraseña
+            </button>
+            <div className="user-menu-divider" />
+            <button type="button" role="menuitem" className="user-menu-item text-danger-emphasis" onClick={elegir(() => cerrarSesion())}>
+              <i className="bi bi-box-arrow-right" /> Cerrar sesión
+            </button>
+          </div>
+        )}
       </div>
+
+      <ModalCambiarClave
+        show={modalClave}
+        onClose={() => setModalClave(false)}
+        onSuccess={(message) => setToast({ show: true, message })}
+      />
+      <Toast show={toast.show} message={toast.message} onClose={() => setToast({ show: false, message: "" })} />
     </div>
   );
 }

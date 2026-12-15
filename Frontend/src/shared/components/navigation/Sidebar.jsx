@@ -21,7 +21,6 @@ export default function Sidebar({ collapsed }) {
     // Menú Académico
     const academico = [
       { to: "/academico/dashboard", icon: "bi-speedometer2", label: "Home" },
-      { to: "/academico/perfil", icon: "bi-person", label: "Perfil" },
       { type: "section", label: "ACADÉMICO" },
       {
         type: "submenu",

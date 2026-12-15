@@ -61,10 +61,6 @@ export async function buscarPorRefresh(refreshToken: string) {
   };
 }
 
-// Rota el refresh token y registra la última actividad real del usuario
-// (ahora − segundos que lleva sin interactuar, según el navegador).
-// (El hash anterior se pasa explícito: MySQL aplica el SET en orden y no se puede
-// leer refresh_token_hash "antes" de reemplazarlo en la misma sentencia.)
 export async function rotarSesion(
   sesionId: number,
   tokenActual: string,
@@ -88,6 +84,21 @@ export async function revocarSesion(sesionId: number) {
     .update(sesion)
     .set({ revoked_at: sql`NOW()` })
     .where(and(eq(sesion.sesion_id, sesionId), isNull(sesion.revoked_at)));
+}
+
+// Cierra todas las sesiones abiertas del usuario excepto la indicada.
+export async function revocarOtrasSesiones(usuarioId: number, sesionActualId: number) {
+  const [result] = await db
+    .update(sesion)
+    .set({ revoked_at: sql`NOW()` })
+    .where(
+      and(
+        eq(sesion.usuario_id, usuarioId),
+        isNull(sesion.revoked_at),
+        sql`${sesion.sesion_id} <> ${sesionActualId}`,
+      ),
+    );
+  return result.affectedRows;
 }
 
 // ¿Sigue viva la sesión del access token? (no revocada y dentro del máximo)
