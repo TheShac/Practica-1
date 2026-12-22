@@ -2,8 +2,8 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 export const HOME_BY_ROL = {
   Admin: "/admin/dashboard",
-  Secretaria: "/secretaria/dashboard",
-  Academico: "/academico/dashboard",
+  Secretaria: "/profesional-apoyo/home",
+  Academico: "/academico/home",
 };
 
 const KEYS = {
@@ -77,6 +77,13 @@ export function saveSession({ token, user, sesion }, { nuevaSesion = false } = {
   localStorage.setItem(KEYS.role, user?.rol?.toLowerCase() || "");
   if (sesion?.idleMinutes) localStorage.setItem(KEYS.idleMinutes, String(sesion.idleMinutes));
   if (nuevaSesion) touchActivity();
+}
+
+// Actualiza los datos visibles del usuario y avisa a la interfaz (Topbar)
+export function updateStoredUser(cambios) {
+  const user = JSON.parse(localStorage.getItem(KEYS.user) || "{}");
+  localStorage.setItem(KEYS.user, JSON.stringify({ ...user, ...cambios }));
+  window.dispatchEvent(new Event("user-updated"));
 }
 
 export function clearSession() {

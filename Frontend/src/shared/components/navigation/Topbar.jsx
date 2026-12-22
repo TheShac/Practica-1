@@ -6,7 +6,7 @@ import ModalCambiarClave from "@/shared/components/modals/cambiarClave/ModalCamb
 
 const PORTAL = {
   Admin: { titulo: "Portal Admin", rol: "Admin", icono: "bi-shield-lock", perfil: "/admin/perfil" },
-  Secretaria: { titulo: "Portal Profesional de Apoyo", rol: "Profesional de Apoyo", icono: "bi-briefcase", perfil: "/secretaria/perfil" },
+  Secretaria: { titulo: "Portal Profesional de Apoyo", rol: "Profesional de Apoyo", icono: "bi-briefcase", perfil: "/profesional-apoyo/perfil" },
   Academico: { titulo: "Portal Académico", rol: "Académico", icono: "bi-mortarboard", perfil: "/academico/perfil" },
 };
 
@@ -20,13 +20,20 @@ function leerUsuario() {
 
 export default function Topbar({ onToggleSidebar }) {
   const navigate = useNavigate();
-  const [user] = useState(leerUsuario);
+  const [user, setUser] = useState(leerUsuario);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [modalClave, setModalClave] = useState(false);
   const [toast, setToast] = useState({ show: false, message: "" });
   const menuRef = useRef(null);
 
   const portal = PORTAL[user?.rol] ?? PORTAL.Academico;
+
+  // Refrescar el nombre cuando el usuario edita su perfil
+  useEffect(() => {
+    const onUpdate = () => setUser(leerUsuario());
+    window.addEventListener("user-updated", onUpdate);
+    return () => window.removeEventListener("user-updated", onUpdate);
+  }, []);
 
   // Cerrar el menú al hacer clic afuera o con Escape
   useEffect(() => {

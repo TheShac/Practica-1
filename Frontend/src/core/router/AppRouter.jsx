@@ -56,8 +56,8 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<Dashboard />} />
+        <Route index element={<Navigate to="home" replace />} />
+        <Route path="home" element={<Dashboard />} />
         <Route path="perfil" element={<Perfil />} />
         <Route path="tesis/:nivel" element={<Tesis />} />
         <Route path="publicaciones" element={<Publicaciones />} />
@@ -72,15 +72,15 @@ export default function App() {
 
       {/* SECRETARIA */}
       <Route
-        path="/secretaria"
+        path="/profesional-apoyo"
         element={
           <ProtectedRoute allowedRoles={["Secretaria"]}>
             <SecretariaLayout />
           </ProtectedRoute>
         }
       >
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<SecretariaDashboard />} />
+        <Route index element={<Navigate to="home" replace />} />
+        <Route path="home" element={<SecretariaDashboard />} />
         <Route path="ficha-academicas" element={<SecretariaFichaAcademics />} />
         <Route path="ficha/:usuarioId/editar" element={<EditarFicha />} />
         <Route path="reportes" element={<ReportesSecretaria />} />

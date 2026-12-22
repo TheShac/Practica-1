@@ -203,7 +203,7 @@ export default function FichaAcademicas() {
                             type="button"
                             className="btn btn-sm me-2"
                             style={{ borderColor: "#f97316", color: "#f97316" }}
-                            onClick={() => navigate(`/secretaria/ficha/${a.usuario_id}/editar`)}
+                            onClick={() => navigate(`/profesional-apoyo/ficha/${a.usuario_id}/editar`)}
                           >
                             <i className="bi bi-pencil" />
                           </button>

@@ -20,7 +20,7 @@ export default function Sidebar({ collapsed }) {
   const menu = useMemo(() => {
     // Menú Académico
     const academico = [
-      { to: "/academico/dashboard", icon: "bi-speedometer2", label: "Home" },
+      { to: "/academico/home", icon: "bi-speedometer2", label: "Home" },
       { type: "section", label: "ACADÉMICO" },
       {
         type: "submenu",
@@ -42,11 +42,11 @@ export default function Sidebar({ collapsed }) {
 
     // Menú Secretaria
     const secretaria = [
-      { to: "/secretaria/dashboard", icon: "bi-speedometer2", label: "Dashboard" },
+      { to: "/profesional-apoyo/home", icon: "bi-speedometer2", label: "Home" },
       { type: "section", label: "SECRETARÍA" },
-      { to: "/secretaria/ficha-academicas", icon: "bi-people", label: "Ficha Académicas" },
-      { to: "/secretaria/reportes", icon: "bi-clipboard-data", label: "Reportes" },
-      { to: "/secretaria/notificaciones", icon: "bi-bell", label: "Notificaciones" },
+      { to: "/profesional-apoyo/ficha-academicas", icon: "bi-people", label: "Ficha Académicas" },
+      { to: "/profesional-apoyo/reportes", icon: "bi-clipboard-data", label: "Reportes" },
+      { to: "/profesional-apoyo/notificaciones", icon: "bi-bell", label: "Notificaciones" },
     ];
 
     // Menú Admin

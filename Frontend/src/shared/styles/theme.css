@@ -594,3 +594,92 @@ input-dark,
 .user-menu-item.text-danger-emphasis { color: #f87171 !important; }
 
 .user-menu-divider { height: 1px; margin: 6px 4px; background: var(--border); }
+
+/* Perfil de Admin y Profesional de Apoyo: cabecera con avatar y lista icono / categoría / dato */
+.perfil-header--usuario {
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.perfil-header--usuario .perfil-title {
+  flex: 1 1 260px;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  line-height: 1.15;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.perfil-avatar {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--nav);
+  border: 2px solid var(--gold);
+  color: #fff;
+  font-size: 46px;
+}
+
+.perfil-datos { margin: 0; }
+
+.perfil-dato {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 8px 24px;
+  align-items: start;
+  padding: 14px 4px;
+}
+.perfil-dato + .perfil-dato { border-top: 1px solid var(--border); }
+
+.perfil-dato dt {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 600;
+}
+.perfil-dato dt i { color: var(--gold); font-size: 20px; line-height: 1; }
+.perfil-dato dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.perfil-dato__vacio { color: var(--muted); }
+
+.perfil-dato__lista { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+
+.perfil-dato input {
+  width: 100%;
+  max-width: 320px;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-size: 15px;
+}
+.perfil-dato input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(218, 161, 54, .15);
+  outline: none;
+}
+
+.perfil-dato__nombres {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 320px));
+  gap: 14px 20px;
+}
+.perfil-dato__nombres label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.perfil-dato__correos { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.perfil-dato__correo { display: flex; gap: 8px; flex: 0 1 320px; }
+
+@media (max-width: 768px) {
+  .perfil-dato { grid-template-columns: 1fr; }
+  .perfil-dato dd { padding-left: 36px; }
+  .perfil-dato__nombres { grid-template-columns: 1fr; }
+}
