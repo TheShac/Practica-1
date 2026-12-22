@@ -369,7 +369,7 @@ export default function AdminRoles() {
                   return (
                     <tr key={u.usuario_id}>
                       <td className="col-num">{usuariosPag.offset + i + 1}</td>
-                      <td>{u.rut}</td>
+                      <td className="text-nowrap">{u.rut}</td>
 
                       <td>
                         {u.primer_nombre}{" "}

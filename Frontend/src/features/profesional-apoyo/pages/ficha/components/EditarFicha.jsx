@@ -479,13 +479,13 @@ export default function EditarFicha() {
           Selecciona una sección para ver y gestionar sus registros
         </div>
 
-        <div className="row g-3">
+        <div className="row g-2 g-md-3">
           {SECCIONES_LIST.map((sec) => {
             const isActive = seccionActiva === sec.key;
             return (
-              <div className="col-md-4 col-lg-3" key={sec.key}>
+              <div className="col-6 col-md-4 col-lg-3" key={sec.key}>
                 <div
-                  className={`panel-card mb-0 d-flex align-items-center gap-3 ${isActive ? "border border-primary" : ""}`}
+                  className={`panel-card h-100 mb-0 d-flex align-items-center gap-2 gap-md-3 ${isActive ? "border border-primary" : ""}`}
                   style={{ cursor: "pointer", transition: "border-color 0.2s" }}
                   onClick={() => setSeccionActiva(sec.key)}
                 >

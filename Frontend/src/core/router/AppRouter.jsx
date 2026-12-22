@@ -4,9 +4,7 @@ import Login from "@/pages/Login.jsx";
 import ProtectedRoute, { FallbackRedirect, PublicOnlyRoute } from "@/core/auth/ProtectedRoute.jsx";
  
 // ── Layouts ───────────────────────────────────────────────
-import AcademicLayout   from "@/core/layouts/AcademicLayout.jsx";
-import SecretariaLayout from "@/core/layouts/SecretariaLayout.jsx";
-import AdminLayout      from "@/core/layouts/AdminLayout.jsx";
+import AppLayout from "@/core/layouts/AppLayout.jsx";
  
 // ── Académico ─────────────────────────────────────────────
 import Dashboard            from "@/features/academico/pages/Dashboard.jsx";
@@ -52,7 +50,7 @@ export default function App() {
         path="/academico"
         element={
           <ProtectedRoute allowedRoles={["Academico"]}>
-            <AcademicLayout />
+            <AppLayout />
           </ProtectedRoute>
         }
       >
@@ -75,7 +73,7 @@ export default function App() {
         path="/profesional-apoyo"
         element={
           <ProtectedRoute allowedRoles={["Secretaria"]}>
-            <SecretariaLayout />
+            <AppLayout />
           </ProtectedRoute>
         }
       >
@@ -94,7 +92,7 @@ export default function App() {
         path="/admin"
         element={
           <ProtectedRoute allowedRoles={["Admin"]}>
-            <AdminLayout />
+            <AppLayout />
           </ProtectedRoute>
         }
       >

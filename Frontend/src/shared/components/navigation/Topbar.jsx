@@ -55,7 +55,7 @@ export default function Topbar({ onToggleSidebar }) {
 
   return (
     <div
-      className="topbar px-4 py-3 d-flex align-items-center justify-content-between"
+      className="topbar px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-3"
       style={{
         background: "#2a406a",
         borderBottom: "1px solid rgba(0,0,0,.2)",
@@ -67,7 +67,7 @@ export default function Topbar({ onToggleSidebar }) {
         zIndex: 1020,
       }}
     >
-      <div className="d-flex align-items-center gap-3">
+      <div className="d-flex align-items-center gap-3" style={{ minWidth: 0 }}>
         <button
           className="btn btn-sm"
           onClick={onToggleSidebar}
@@ -77,22 +77,23 @@ export default function Topbar({ onToggleSidebar }) {
           <i className="bi bi-list fs-5" />
         </button>
 
-        <span style={{ color: "#daa136", fontWeight: 600, fontSize: "16px" }}>{portal.titulo}</span>
+        <span className="text-truncate" style={{ color: "#daa136", fontWeight: 600, fontSize: "16px" }}>{portal.titulo}</span>
       </div>
 
       {/* Menú de usuario */}
-      <div className="position-relative" ref={menuRef}>
+      <div className="position-relative flex-shrink-0" ref={menuRef}>
         <button
           type="button"
           className="user-menu-trigger"
           onClick={() => setMenuAbierto((v) => !v)}
+          aria-label={`Menú de ${user?.nombre || "usuario"}`}
           aria-haspopup="menu"
           aria-expanded={menuAbierto}
         >
           <span className="user-menu-avatar">
             <i className={`bi ${portal.icono} fs-4 text-white`} />
           </span>
-          <span className="text-start" style={{ lineHeight: 1.1 }}>
+          <span className="text-start d-none d-sm-block" style={{ lineHeight: 1.1 }}>
             <span className="d-block" style={{ color: "#fff", fontWeight: 600, fontSize: "14px" }}>
               {user?.nombre || "Usuario"}
             </span>
@@ -105,6 +106,11 @@ export default function Topbar({ onToggleSidebar }) {
 
         {menuAbierto && (
           <div className="user-menu" role="menu">
+            {/* En celular el nombre no cabe en la barra */}
+            <div className="d-sm-none px-3 py-2" style={{ fontSize: 14 }}>
+              <strong>{user?.nombre || "Usuario"}</strong>
+              <div style={{ color: "var(--muted)", fontSize: 12 }}>{portal.rol}</div>
+            </div>
             <button type="button" role="menuitem" className="user-menu-item" onClick={elegir(() => navigate(portal.perfil))}>
               <i className="bi bi-person" /> Perfil
             </button>

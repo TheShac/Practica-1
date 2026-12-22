@@ -125,7 +125,7 @@ export default function FichaAcademicas() {
         <div className="mb-3">
           <div style={{ color: "var(--muted)" }}>Listado de académicos registrados</div>
 
-          <div className="d-flex gap-3 mt-3 flex-wrap align-items-center">
+          <div className="filtros d-flex gap-3 mt-3 flex-wrap align-items-center">
             {/* BUSCADOR */}
             <div className="fa-search-box position-relative">
               <i className="bi bi-search" style={{ position: "absolute", top: "50%", left: 12, transform: "translateY(-50%)", color: "var(--muted)" }} />
@@ -194,7 +194,7 @@ export default function FichaAcademicas() {
                     {pagination.pageItems.map((a, i) => (
                       <tr key={a.usuario_id}>
                         <td className="col-num">{pagination.offset + i + 1}</td>
-                        <td>{a.rut}</td>
+                        <td className="text-nowrap">{a.rut}</td>
                         <td>{a.primer_nombre} {a.segundo_nombre || ""} {a.primer_apellido} {a.segundo_apellido || ""}</td>
                         <td>{a.correos ? a.correos.split("||").join(", ") : "Sin correo"}</td>
                         <td><ProgramaBadges programas={a.programas || []} /></td>

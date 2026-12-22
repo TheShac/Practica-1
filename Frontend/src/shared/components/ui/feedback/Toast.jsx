@@ -21,6 +21,7 @@ export default function Toast({ show, message, type = "success", onClose }) {
         right: "20px",
         zIndex: 9999,
         minWidth: "250px",
+        maxWidth: "calc(100vw - 40px)",
         padding: "12px 16px",
         borderRadius: "8px",
         color: "white",

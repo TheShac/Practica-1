@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 
-export default function Sidebar({ collapsed }) {
+export default function Sidebar({ collapsed, abierto = false, onNavigate }) {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -69,6 +69,7 @@ export default function Sidebar({ collapsed }) {
 
   return (
     <aside
+      className={`app-sidebar ${abierto ? "abierto" : ""}`}
       style={{
         width: sidebarWidth,
         minWidth: sidebarWidth,
@@ -156,6 +157,7 @@ export default function Sidebar({ collapsed }) {
                       <NavLink
                         key={child.to}
                         to={child.to}
+                        onClick={onNavigate}
                         className={({ isActive }) =>
                           `d-block px-2 py-1 rounded ${
                             isActive ? "bg-secondary bg-opacity-50" : ""
@@ -181,6 +183,7 @@ export default function Sidebar({ collapsed }) {
             <NavLink
               key={item.to}
               to={item.to}
+              onClick={onNavigate}
               className={({ isActive }) =>
                 `d-flex align-items-center gap-2 px-3 py-2 rounded ${
                   isActive ? "bg-secondary bg-opacity-50" : ""
