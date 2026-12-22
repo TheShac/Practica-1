@@ -113,7 +113,7 @@ export default function AdminUsuarios() {
           telefono:             perfil.usuario.telefono || "",
           ano_ingreso:          perfil.usuario.ano_ingreso || "",
           lineas_investigacion: perfil.usuario.lineas_investigacion || "",
-          rol_id:               Number(perfil.usuario.rol_id),
+          rol_id:               Number(u.rol_id),
           programas:            (perfil.usuario.programas || []).map(p => ({
             programa_id:    Number(p.programa_id),
             rolaca_id:      Number(p.rolaca_id),
@@ -243,7 +243,7 @@ export default function AdminUsuarios() {
                   {pagination.pageItems.map((u, i) => (
                     <tr key={u.usuario_id}>
                       <td className="col-num">{pagination.offset + i + 1}</td>
-                      <td>{u.rut}</td>
+                      <td className="text-nowrap">{u.rut}</td>
                       <td>{u.primer_nombre} {u.primer_apellido}</td>
                       <td><span className="badge-status badge-aceptado">{u.rol_nombre}</span></td>
                       <td><ProgramaBadges programas={u.programas || []} /></td>

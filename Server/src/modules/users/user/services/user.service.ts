@@ -24,6 +24,8 @@ const usuarioPublico = {
   segundo_nombre: usuario.segundo_nombre,
   primer_apellido: usuario.primer_apellido,
   segundo_apellido: usuario.segundo_apellido,
+  telefono: usuario.telefono,
+  ano_ingreso: usuario.ano_ingreso,
   lineas_investigacion: usuario.lineas_investigacion,
   rol_id: usuario.rol_id,
   rol_nombre: rol.nombre,
